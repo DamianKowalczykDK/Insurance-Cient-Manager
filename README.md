@@ -1,55 +1,107 @@
-# Insurance Client Manager
+# 🚀 Insurance Client Manager
 
-A Python system for managing insurance clients, invoices, and payment notifications with Excel backend.  
-
----
-
-## Features
-
-- Manage clients in Excel (`Clients.xlsx`)  
-- Track upcoming and overdue payments  
-- Generate and send invoices via Fakturownia API  
-- Styled Excel tables for better readability  
-- Email reminders for clients  
-- Monthly reports per insurance company  
-- Automated background scheduler for notifications & cleanup  
+[![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)  
+[![Excel](https://img.shields.io/badge/Excel-Backend-green.svg)](https://www.microsoft.com/en-us/microsoft-365/excel)  
+[![Test Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen.svg)](https://damiankowalczykdk.github.io/insurance-client-manager/docs/index.html)  
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-## Quick Start
-### Run the application
+## 📖 Overview
+
+Insurance Client Manager is a Python system for managing insurance clients, payments, and invoices.  
+It leverages **Excel as a backend** for client data and integrates with **Fakturownia API** for invoices.  
+The system supports automated notifications, monthly reporting, and styled Excel tables for readability.
+
+Key functionalities:
+
+* Manage clients in Excel (`Clients.xlsx`)  
+* Track upcoming and overdue payments  
+* Generate and send invoices via Fakturownia API  
+* Email reminders for clients  
+* Monthly reports per insurance company  
+* Automated background scheduler for notifications & cleanup  
+* 100% test coverage  
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+* Client data is stored in an Excel workbook with **main table** and **summary tables**  
+* Scheduler monitors payments and triggers **email reminders**  
+* Invoice generation communicates with **Fakturownia API**  
+* Email service uses SMTP credentials from `.env`  
+* Excel tables are **styled** with configurable `CellStyle` for headers, rows, and overdue payments  
+
+---
+
+## ✨ Technical Highlights
+
+### 🗂️ Excel Backend
+* Main client table with columns: `NAME, EMAIL, INSURANCE_COMPANY, CAR_MODEL, CAR_YEAR, PRICE, NEXT_PAYMENT`  
+* Company summary and metrics tables updated automatically  
+* Overdue payments highlighted in red  
+
+### 🔧 Services
+* **ClientService:** manages client CRUD, reminders, and reports  
+* **EmailService:** sends notifications  
+* **InvoiceService:** handles Fakturownia integration  
+
+### 📅 Scheduler
+* Automates reminders and cleanup  
+* Runs in the background (`main_scheduler.py`)  
+
+### 🧪 Testing
+* `pytest` for unit and integration tests  
+* HTML coverage report available  
+* Deterministic and repeatable tests  
+
+---
+
+## 💻 Tech Stack
+
+### **Backend**
+* Python 3.13  
+* openpyxl (Excel management)  
+* SMTP for email notifications  
+* Fakturownia API integration  
+
+### **Infrastructure**
+* `.env` configuration for credentials  
+* Poetry for dependency management  
+* Optional: background scheduler  
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone repository
 ```bash
-poetry run python main.py
-poetry run python .\main_scheduler.py
+git clone https://github.com/DamianKowalczykDK/insurance-client-manager.git
 ```
-1. **Clone the repo**
 ```bash
-git clone https://github.com/DamianKowalczykDK/Insurance-Client-Manager
 cd insurance-client-manager
 ```
-2. **Create a virtual environment & install dependencies** 
-```bash
-poetry install --with dev
-```
-3. **.env**
-```text
-SMTP_SERVER=smtp.example.com
-SMTP_PORT=587
-SENDER_EMAIL=your_email@example.com
-SENDER_PASSWORD=your_password
-INVOICE_API_TOKEN=your_invoice_api_token
-INVOICE_DOMAIN=your_invoice_subdomain
-```
-4. **Initialize services**
-```python
-from src.config import create_client_service
-client_service = create_client_service()
-```
-5. **Add a client**
-```python
-from src.model.client import Client
-from datetime import date
+### 2. Environment Configuration
+* **Copy .env.example to .env and adjust values:** 
 
+```bash
+cp .env.example .env
+```
+### 3. Poetry
+* **Install dependencies and activate virtual environment:**
+
+```Bash
+poetry install
+poetry shell
+```
+---
+## 📝 Client Operations (Executed in `main.py`)
+* **In `main.py`, you can perform all core client operations using the `client_service`. These include adding clients, confirming payments, sending reminders, removing overdue clients, generating reports**
+
+### 1. Add a Client
+
+```python
 client_service.add_client(Client(
     name="John Doe",
     email="john@example.com",
@@ -57,39 +109,98 @@ client_service.add_client(Client(
     car_model="Toyota Corolla",
     car_year=2020,
     price=1500,
-    next_payment=date(2025, 7, 10)
+    next_payment=date(2026, 7, 10)
 ))
 ```
-6. **Send reminders and cleanup**
-```python
-client_service.notify_payment_due_in_days(days_ahead=1)
-removed = client_service.remove_overdue_clients(overdue_days=3)
-print("Removed clients:", removed)
+* logs
+```text
+Email sent successfully
+Email with reminder send to johndoe@example.com
 ```
-7. **Generate a monthly report**
+* You can add multiple clients by creating more Client objects.
+
+### 2. Confirm a Payment
+
 ```python
-report = client_service.generate_monthly_report()
-print(report)
+# Confirm that a client has made their payment
+client_service.confirm_payment("johndoe@example.com")
 ```
-8. **Start background scheduler**
+
+### 3. Upcoming Payment Notifications
+
 ```python
-from src.jobs.scheduler import create_scheduler
-scheduler = create_scheduler(days_ahead=1, overdue_days=3)
-scheduler.start()
+# Send reminders to clients whose payment is due in the next 3 days
+client_service.notify_payment_due_in_days(days_ahead=3)
 ```
-9. **Excel Styling**
+---
+## 🕒 Automated Daily Reminders & Cleanup
 
-- Header: Bold, green background
-- Row: Calibri, light green background
-- Overdue Payment: Light red background
-- Styles can be customized via CellStyle dictionaries in config.py.
+* To automatically send payment reminders and remove overdue clients every day, use the `main_scheduler.py` script.
 
-10. **Tests & Coverage**
+```bash
+poetry run python main_scheduler.py
+```
+### ✅ Scheduler Startup Log
+* When the scheduler starts successfully, you should see:
+```text
+INFO:apscheduler.scheduler:Adding job tentatively -- it will be properly scheduled when the scheduler starts
+INFO:apscheduler.scheduler:Added job "job_notify_and_cleanup" to job store "default"
+INFO:apscheduler.scheduler:Scheduler started
+[SCHEDULER] starting ...
+```
+### 📧 Payment Reminder & Invoice Creation
+If a client has an upcoming payment, the system:
+* Creates an invoice
+* Sends a reminder email
+* Logs the action
 
-- coverage 100% ✅
-- poetry run pytest --cov=src --cov-report=html
-- View HTML coverage report online:
-https://damiankowalczykdk.github.io/Insurance-Client-Manager/docs/index.html
+Example log:
+```text
+INFO:root:[START] Job started at 2026-03-01T18:19:11.591161
+INFO:httpx:HTTP Request: POST https://example.fakturownia.pl/invoices.json "HTTP/1.1 201 Created"
+Email sent successfully
+Email with reminder send to johndoe@example.com date: 2026-03-02
+```
+### ❌ Overdue Client Removal
+If a client exceeds the allowed overdue period, they are automatically removed from the system.
 
-11. **License**
-- License © 2025 Damian Kowalczyk
+Example log:
+```text
+INFO:root:[START] Job started at 2026-03-01T18:25:41.603016
+INFO:root:[DONE] Remove overdue clients ['johndoe@example.com']
+INFO:apscheduler.executors.default:Job "job_notify_and_cleanup (trigger: interval[0:00:30], next run at: 2026-03-01 18:26:11 CET)" executed successfully
+```
+---
+## 📂 Project Structure
+```text
+insurance-client-manager/
+├── docs/
+├── tests/
+├── src/
+│   ├── excel/
+│   │   └── manager/
+│   │       ├── base_manager.py
+│   │       └── client_manager.py
+│   ├── scheduler/
+│   │   └── client_scheduler.py
+│   ├── model/
+│   │   ├── client.py
+│   │   ├── report.py
+│   │   └── invoice.py
+│   ├── service/
+│   │   ├── client_service.py
+│   │   ├── email_service.py
+│   │   └── invoice_service.py
+│   └── config.py
+├── main.py
+├── main_scheduler.py
+├── config.py
+├── .env
+├── pyproject.toml
+└── README.md
+```
+---
+## 🤝 Contact
+
+* Designed and implemented by Damian Kowalczyk.
+Feel free to connect or explore other backend projects.
