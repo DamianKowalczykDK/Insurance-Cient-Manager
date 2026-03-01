@@ -47,24 +47,24 @@ def create_scheduler(days_ahead: int = 1, overdue_days: int = 3) -> BackgroundSc
     scheduler.add_listener(default_listener, EVENT_JOB_EXECUTED | EVENT_JOB_ERROR)
 
     # Uncomment this block for cron-style scheduling
-    # scheduler.add_job(
-    #     func=job_notify_and_cleanup,
-    #     kwargs={"days_ahead": days_ahead, "overdue_days": overdue_days},
-    #     trigger="cron",
-    #     hour=1,
-    #     minute=0,
-    #     id="job_notify_and_cleanup",
-    #     replace_existing=True,
-    # )
-
-    # Interval-based scheduling for testing
     scheduler.add_job(
         func=job_notify_and_cleanup,
         kwargs={"days_ahead": days_ahead, "overdue_days": overdue_days},
-        trigger="interval",
-        seconds=30,
+        trigger="cron",
+        hour=1,
+        minute=0,
         id="job_notify_and_cleanup",
         replace_existing=True,
     )
+
+    # Interval-based scheduling for testing
+    # scheduler.add_job(
+    #     func=job_notify_and_cleanup,
+    #     kwargs={"days_ahead": days_ahead, "overdue_days": overdue_days},
+    #     trigger="interval",
+    #     seconds=30,
+    #     id="job_notify_and_cleanup",
+    #     replace_existing=True,
+    # )
 
     return scheduler
